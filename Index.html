@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1-3-5-7 Spaced Repetition Planner — AM / PM</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --surface: #171c26;
+      --surface-2: #1e2533;
+      --border: #2c3547;
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --am: #f59e0b;
+      --am-soft: rgba(245, 158, 11, 0.14);
+      --pm: #38bdf8;
+      --pm-soft: rgba(56, 189, 248, 0.14);
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --ok: #10b981;
+      --danger: #f43f5e;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .sub .am-txt { color: var(--am); font-weight: 600; }
+    .sub .pm-txt { color: var(--pm); font-weight: 600; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: #465470;
+      background: #262f40;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    /* Summary Cards */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    @media (min-width: 760px) {
+      .stats {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .stat-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 22px;
+      align-items: start;
+    }
+
+    @media (min-width: 980px) {
+      .layout {
+        grid-template-columns: 340px 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Form */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-top: 14px;
+    }
+
+    label.lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .topic-list {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .topic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .topic-row-name {
+      font-weight: 600;
+    }
+
+    .topic-row-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Agenda & AM/PM Split */
+    .days {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .day-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .day-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .day-meta {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 720px) {
+      .split-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .slot-col:first-child {
+        border-right: 1px solid var(--border);
+      }
+    }
+
+    .slot-col {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .slot-title.am { color: var(--am); }
+    .slot-title.pm { color: var(--pm); }
+
+    .sess-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+
+    .sess-card.done {
+      opacity: 0.55;
+    }
+
+    .sess-card.done .sess-name {
+      text-decoration: line-through;
+    }
+
+    .sess-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .sess-left input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .tag.live {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+
+    .tag.backlog {
+      background: var(--am-soft);
+      color: #fcd34d;
+    }
+
+    .sess-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sess-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .slot-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .slot-switch button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .slot-switch button.on-am {
+      background: var(--am-soft);
+      color: var(--am);
+    }
+
+    .slot-switch button.on-pm {
+      background: var(--pm-soft);
+      color: var(--pm);
+    }
+
+    /* Tables */
+    .table-wrap {
+      margin-top: 16px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty {
+      margin-top: 16px;
+      padding: 36px 16px;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>1-3-5-7 Spaced Repetition Planner</h1>
+        <p class="sub">
+          Split sessions cleanly between <span class="am-txt">Morning (AM)</span> and <span class="pm-txt">Afternoon (PM)</span> across Day 1, Day 3, Day 5, and Day 7.
+        </p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="loadSampleBtn">Load Sample Schedule</button>
+        <button type="button" class="btn" id="exportBtn">Export CSV</button>
+        <button type="button" class="btn btn-danger" id="clearBtn">Clear</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-label">Topics</div>
+        <div class="stat-val" id="sTopics">0</div>
+        <div class="stat-note" id="sSessions">0 sessions total</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label" style="color: var(--am);">Morning (AM)</div>
+        <div class="stat-val" style="color: var(--am);" id="sAm">0 / 0</div>
+        <div class="stat-note" id="sAmMins">0 mins scheduled</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label" style="color: var(--pm);">Afternoon (PM)</div>
+        <div class="stat-val" style="color: var(--pm);" id="sPm">0 / 0</div>
+        <div class="stat-note" id="sPmMins">0 mins scheduled</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label" style="color: var(--ok);">Completed</div>
+        <div class="stat-val" style="color: var(--ok);" id="sPct">0%</div>
+        <div class="stat-note" id="sDone">0 of 0 done</div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="card">
+        <div class="card-title">Add Topic</div>
+        <div class="card-sub">Creates Day 1 (+0d), Day 3 (+2d), Day 5 (+4d), and Day 7 (+6d) sessions.</div>
+
+        <form id="addForm">
+          <div>
+            <label class="lbl" for="unitInput">Unit / Subject</label>
+            <input type="text" id="unitInput" value="MMM132" placeholder="e.g. MMM132 or MAA303" required />
+          </div>
+
+          <div>
+            <label class="lbl" for="topicInput">Topic Name</label>
+            <input type="text" id="topicInput" placeholder="e.g. Ch 1: Introduction to Management" required />
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label class="lbl" for="trackSelect">Type</label>
+              <select id="trackSelect">
+                <option value="Live">Live</option>
+                <option value="Backlog">Backlog</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="minsInput">Session Mins</label>
+              <input type="number" id="minsInput" value="55" min="10" max="240" step="5" required />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label class="lbl" for="dateInput">Day 1 Date</label>
+              <input type="date" id="dateInput" required />
+            </div>
+            <div>
+              <label class="lbl" for="slotModeSelect">Initial Slot Split</label>
+              <select id="slotModeSelect">
+                <option value="AM">All Morning (AM)</option>
+                <option value="PM">All Afternoon (PM)</option>
+                <option value="D1_AM_REV_PM">D1 AM · Reviews PM</option>
+                <option value="D1_PM_REV_AM">D1 PM · Reviews AM</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">+ Add Topic</button>
+        </form>
+
+        <div class="topic-list" id="topicList"></div>
+      </aside>
+
+      <main class="card">
+        <div class="toolbar">
+          <div>
+            <div class="card-title">Schedule</div>
+            <div class="card-sub">Toggle AM / PM on any item to move it between Morning and Afternoon.</div>
+          </div>
+
+          <div class="tabs" id="viewTabs">
+            <button type="button" class="tab active" data-view="agenda">Daily Split</button>
+            <button type="button" class="tab" data-view="ampm_table">AM / PM Tables</button>
+            <button type="button" class="tab" data-view="matrix">1-3-5-7 Matrix</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <select id="filterUnit" style="width: auto;">
+            <option value="ALL">All Units</option>
+          </select>
+          <select id="filterSlot" style="width: auto;">
+            <option value="ALL">All Slots (AM & PM)</option>
+            <option value="AM">Morning (AM) Only</option>
+            <option value="PM">Afternoon (PM) Only</option>
+          </select>
+          <select id="filterDone" style="width: auto;">
+            <option value="ALL">All Status</option>
+            <option value="OPEN">Pending</option>
+            <option value="DONE">Completed</option>
+          </select>
+        </div>
+
+        <div id="outputArea"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'planner_1357_clean_v1';
+      const STAGES = [
+        { stage: 1, label: 'Day 1', offset: 0, note: 'Learn + MCQs + 5 closing Qs' },
+        { stage: 3, label: 'Day 3', offset: 2, note: 'Warm-up + Textbook Qs' },
+        { stage: 5, label: 'Day 5', offset: 4, note: 'Starred Qs + Application' },
+        { stage: 7, label: 'Day 7', offset: 6, note: 'Timed verification quiz' }
+      ];
+
+      let storeFallback = {};
+      function readStorage() {
+        try {
+          return window.localStorage.getItem(STORAGE_KEY);
+        } catch (err) {
+          return storeFallback[STORAGE_KEY] || null;
+        }
+      }
+      function writeStorage(val) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, val);
+        } catch (err) {
+          storeFallback[STORAGE_KEY] = val;
+        }
+      }
+
+      let toastTimer = null;
+      function notify(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function todayIso() {
+        const d = new Date();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${d.getFullYear()}-${m}-${day}`;
+      }
+
+      function addDays(iso, offset) {
+        const [y, m, d] = String(iso).split('-').map(Number);
+        const dt = new Date(y, (m || 1) - 1, d || 1);
+        dt.setDate(dt.getDate() + offset);
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        return `${dt.getFullYear()}-${mm}-${dd}`;
+      }
+
+      function prettyDate(iso) {
+        const [y, m, d] = String(iso).split('-').map(Number);
+        const dt = new Date(y, (m || 1) - 1, d || 1);
+        return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let state = {
+        topics: [],
+        view: 'agenda',
+        unitFilter: 'ALL',
+        slotFilter: 'ALL',
+        doneFilter: 'ALL'
+      };
+
+      function save() {
+        writeStorage(JSON.stringify({ topics: state.topics, view: state.view }));
+      }
+
+      function load() {
+        try {
+          const raw = readStorage();
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.topics)) state.topics = parsed.topics;
+          if (['agenda', 'ampm_table', 'matrix'].includes(parsed.view)) state.view = parsed.view;
+        } catch (err) {
+          state.topics = [];
+        }
+      }
+
+      function makeSessions(startDate, slotMode, mins) {
+        return STAGES.map((s) => {
+          let slot = 'AM';
+          if (slotMode === 'PM') slot = 'PM';
+          else if (slotMode === 'D1_AM_REV_PM') slot = s.stage === 1 ? 'AM' : 'PM';
+          else if (slotMode === 'D1_PM_REV_AM') slot = s.stage === 1 ? 'PM' : 'AM';
+
+          return {
+            stage: s.stage,
+            label: s.label,
+            note: s.note,
+            date: addDays(startDate, s.offset),
+            slot,
+            mins: Number(mins) || 45,
+            done: false
+          };
+        });
+      }
+
+      function addTopic(unit, name, track, startDate, slotMode, mins) {
+        state.topics.push({
+          id: 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+          unit: unit.trim().toUpperCase(),
+          name: name.trim(),
+          track,
+          startDate,
+          sessions: makeSessions(startDate, slotMode, mins)
+        });
+        save();
+        render();
+        notify(`Added ${name.trim()}`);
+      }
+
+      function removeTopic(id) {
+        state.topics = state.topics.filter((t) => t.id !== id);
+        save();
+        render();
+        notify('Removed topic');
+      }
+
+      function flipSlot(topicId, stage, slot) {
+        const topic = state.topics.find((t) => t.id === topicId);
+        if (!topic) return;
+        const sess = topic.sessions.find((s) => s.stage === stage);
+        if (!sess || sess.slot === slot) return;
+        sess.slot = slot;
+        save();
+        render();
+      }
+
+      function toggleDone(topicId, stage) {
+        const topic = state.topics.find((t) => t.id === topicId);
+        if (!topic) return;
+        const sess = topic.sessions.find((s) => s.stage === stage);
+        if (!sess) return;
+        sess.done = !sess.done;
+        save();
+        render();
+      }
+
+      function loadSample() {
+        const t0 = todayIso();
+        const samples = [
+          { unit: 'MMM132', name: 'Topic 5: Planning & Strategy', track: 'Live', startDate: t0, slotMode: 'AM', mins: 60 },
+          { unit: 'MMM132', name: 'Topic 1: Intro to Management', track: 'Backlog', startDate: t0, slotMode: 'PM', mins: 55 },
+          { unit: 'MMM132', name: 'Topic 2: Management History', track: 'Backlog', startDate: t0, slotMode: 'PM', mins: 55 },
+          { unit: 'MAA303', name: 'Topic 5: Audit Evidence & Sampling', track: 'Live', startDate: addDays(t0, 1), slotMode: 'AM', mins: 60 },
+          { unit: 'MAA303', name: 'Topic 1: Assurance Framework', track: 'Backlog', startDate: addDays(t0, 1), slotMode: 'PM', mins: 55 },
+          { unit: 'MAA303', name: 'Topic 2: Ethics & Independence', track: 'Backlog', startDate: addDays(t0, 1), slotMode: 'PM', mins: 55 }
+        ];
+
+        state.topics = samples.map((s, idx) => ({
+          id: 'sample_' + idx + '_' + Date.now().toString(36),
+          unit: s.unit,
+          name: s.name,
+          track: s.track,
+          startDate: s.startDate,
+          sessions: makeSessions(s.startDate, s.slotMode, s.mins)
+        }));
+
+        state.unitFilter = 'ALL';
+        state.slotFilter = 'ALL';
+        state.doneFilter = 'ALL';
+        save();
+        render();
+        notify('Sample schedule loaded');
+      }
+
+      function getFilteredSessions() {
+        const rows = [];
+        state.topics.forEach((topic) => {
+          if (state.unitFilter !== 'ALL' && topic.unit !== state.unitFilter) return;
+          topic.sessions.forEach((s) => {
+            if (state.slotFilter !== 'ALL' && s.slot !== state.slotFilter) return;
+            if (state.doneFilter === 'OPEN' && s.done) return;
+            if (state.doneFilter === 'DONE' && !s.done) return;
+            rows.push({
+              topicId: topic.id,
+              unit: topic.unit,
+              topicName: topic.name,
+              track: topic.track,
+              stage: s.stage,
+              label: s.label,
+              note: s.note,
+              date: s.date,
+              slot: s.slot,
+              mins: s.mins,
+              done: s.done
+            });
+          });
+        });
+        return rows;
+      }
+
+      function renderStats() {
+        const all = [];
+        state.topics.forEach((t) => t.sessions.forEach((s) => all.push(s)));
+
+        const amAll = all.filter((s) => s.slot === 'AM');
+        const pmAll = all.filter((s) => s.slot === 'PM');
+        const amDone = amAll.filter((s) => s.done).length;
+        const pmDone = pmAll.filter((s) => s.done).length;
+        const totalDone = all.filter((s) => s.done).length;
+        const pct = all.length ? Math.round((totalDone / all.length) * 100) : 0;
+
+        document.getElementById('sTopics').textContent = String(state.topics.length);
+        document.getElementById('sSessions').textContent = `${all.length} sessions total`;
+
+        document.getElementById('sAm').textContent = `${amDone} / ${amAll.length}`;
+        document.getElementById('sAmMins').textContent = `${amAll.reduce((a, b) => a + b.mins, 0)} mins scheduled`;
+
+        document.getElementById('sPm').textContent = `${pmDone} / ${pmAll.length}`;
+        document.getElementById('sPmMins').textContent = `${pmAll.reduce((a, b) => a + b.mins, 0)} mins scheduled`;
+
+        document.getElementById('sPct').textContent = `${pct}%`;
+        document.getElementById('sDone').textContent = `${totalDone} of ${all.length} done`;
+      }
+
+      function renderUnitFilterOptions() {
+        const sel = document.getElementById('filterUnit');
+        if (!sel) return;
+        const units = Array.from(new Set(state.topics.map((t) => t.unit))).sort();
+        if (state.unitFilter !== 'ALL' && !units.includes(state.unitFilter)) {
+          state.unitFilter = 'ALL';
+        }
+        sel.innerHTML = `<option value="ALL">All Units</option>` +
+          units.map((u) => `<option value="${esc(u)}" ${state.unitFilter === u ? 'selected' : ''}>${esc(u)}</option>`).join('');
+      }
+
+      function renderTopicList() {
+        const list = document.getElementById('topicList');
+        if (!list) return;
+        if (!state.topics.length) {
+          list.innerHTML = `<div class="topic-row-meta">No topics added yet.</div>`;
+          return;
+        }
+        list.innerHTML = state.topics.map((t) => {
+          const done = t.sessions.filter((s) => s.done).length;
+          return `
+            <div class="topic-row">
+              <div>
+                <div class="topic-row-name">${esc(t.name)}</div>
+                <div class="topic-row-meta">${esc(t.unit)} · ${esc(t.track)} · ${done}/4 done</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger" data-del="${esc(t.id)}">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function sessionCardHtml(s) {
+        return `
+          <div class="sess-card ${s.done ? 'done' : ''}">
+            <div class="sess-left">
+              <input type="checkbox" data-chk="${esc(s.topicId)}" data-stage="${s.stage}" ${s.done ? 'checked' : ''} />
+              <div>
+                <div>
+                  <span class="tag">${esc(s.unit)}</span>
+                  <span class="tag ${s.track === 'Live' ? 'live' : 'backlog'}">${esc(s.track)}</span>
+                  <span class="tag">${esc(s.label)} · ${s.mins}m</span>
+                </div>
+                <div class="sess-name">${esc(s.topicName)}</div>
+                <div class="sess-sub">${esc(s.note)}</div>
+              </div>
+            </div>
+            <div class="slot-switch">
+              <button type="button" class="${s.slot === 'AM' ? 'on-am' : ''}" data-slot-btn="${esc(s.topicId)}" data-stage="${s.stage}" data-slot="AM">AM</button>
+              <button type="button" class="${s.slot === 'PM' ? 'on-pm' : ''}" data-slot-btn="${esc(s.topicId)}" data-stage="${s.stage}" data-slot="PM">PM</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAgenda(area) {
+        const items = getFilteredSessions();
+        if (!items.length) {
+          area.innerHTML = `<div class="empty">No matching sessions. Add a topic or load the sample schedule.</div>`;
+          return;
+        }
+
+        const grouped = new Map();
+        items.forEach((it) => {
+          if (!grouped.has(it.date)) grouped.set(it.date, []);
+          grouped.get(it.date).push(it);
+        });
+
+        const dates = Array.from(grouped.keys()).sort();
+        area.innerHTML = `<div class="days">` + dates.map((d) => {
+          const dayItems = grouped.get(d);
+          const am = dayItems.filter((x) => x.slot === 'AM');
+          const pm = dayItems.filter((x) => x.slot === 'PM');
+          const amMins = am.reduce((a, b) => a + b.mins, 0);
+          const pmMins = pm.reduce((a, b) => a + b.mins, 0);
+
+          return `
+            <div class="day-box">
+              <div class="day-head">
+                <span>${esc(prettyDate(d))} (${esc(d)})</span>
+                <span class="day-meta">AM: ${am.length} (${amMins}m) · PM: ${pm.length} (${pmMins}m)</span>
+              </div>
+              <div class="split-grid">
+                <div class="slot-col">
+                  <div class="slot-title am"><span>☀ Morning (AM)</span><span>${amMins}m</span></div>
+                  ${am.length ? am.map(sessionCardHtml).join('') : `<div class="sess-sub" style="padding:10px 0;">No AM sessions</div>`}
+                </div>
+                <div class="slot-col">
+                  <div class="slot-title pm"><span>☾ Afternoon (PM)</span><span>${pmMins}m</span></div>
+                  ${pm.length ? pm.map(sessionCardHtml).join('') : `<div class="sess-sub" style="padding:10px 0;">No PM sessions</div>`}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+
+      function renderAmPmTables(area) {
+        const items = getFilteredSessions();
+        if (!items.length) {
+          area.innerHTML = `<div class="empty">No matching sessions for the AM / PM tables.</div>`;
+          return;
+        }
+
+        const sortRows = (a, b) => a.date.localeCompare(b.date) || a.stage - b.stage;
+        const am = items.filter((x) => x.slot === 'AM').sort(sortRows);
+        const pm = items.filter((x) => x.slot === 'PM').sort(sortRows);
+
+        const buildTable = (list, target) => `
+          <div class="table-wrap" style="margin-top: 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Done</th>
+                  <th>Date</th>
+                  <th>Session</th>
+                  <th>Move</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.length ? list.map((s) => `
+                  <tr style="${s.done ? 'opacity:0.55;' : ''}">
+                    <td><input type="checkbox" data-chk="${esc(s.topicId)}" data-stage="${s.stage}" ${s.done ? 'checked' : ''} /></td>
+                    <td>${esc(s.date)}</td>
+                    <td><strong>${esc(s.unit)}</strong> · ${esc(s.topicName)} <span class="tag">${esc(s.label)} (${s.mins}m)</span></td>
+                    <td><button type="button" class="btn btn-sm" data-slot-btn="${esc(s.topicId)}" data-stage="${s.stage}" data-slot="${target}">→ ${target}</button></td>
+                  </tr>
+                `).join('') : `<tr><td colspan="4" style="color:var(--muted);">None</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        area.innerHTML = `
+          <div class="split-grid" style="gap: 14px; margin-top: 16px;">
+            <div>
+              <div class="slot-title am" style="margin-bottom: 8px;"><span>☀ Morning Table (${am.length})</span><span>${am.reduce((a, b) => a + b.mins, 0)}m</span></div>
+              ${buildTable(am, 'PM')}
+            </div>
+            <div>
+              <div class="slot-title pm" style="margin-bottom: 8px;"><span>☾ Afternoon Table (${pm.length})</span><span>${pm.reduce((a, b) => a + b.mins, 0)}m</span></div>
+              ${buildTable(pm, 'AM')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderMatrix(area) {
+        const topics = state.topics.filter((t) => state.unitFilter === 'ALL' || t.unit === state.unitFilter);
+        if (!topics.length) {
+          area.innerHTML = `<div class="empty">No topics in matrix yet.</div>`;
+          return;
+        }
+
+        area.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Topic</th>
+                  <th>Day 1</th>
+                  <th>Day 3</th>
+                  <th>Day 5</th>
+                  <th>Day 7</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${topics.map((t) => `
+                  <tr>
+                    <td><strong>${esc(t.unit)}</strong> · ${esc(t.name)}<br><span class="sess-sub">${esc(t.track)}</span></td>
+                    ${t.sessions.map((s) => `
+                      <td>
+                        <div style="margin-bottom:4px;">
+                          <label style="cursor:pointer;">
+                            <input type="checkbox" data-chk="${esc(t.id)}" data-stage="${s.stage}" ${s.done ? 'checked' : ''} />
+                            <span>${esc(s.date)}</span>
+                          </label>
+                        </div>
+                        <div class="slot-switch">
+                          <button type="button" class="${s.slot === 'AM' ? 'on-am' : ''}" data-slot-btn="${esc(t.id)}" data-stage="${s.stage}" data-slot="AM">AM</button>
+                          <button type="button" class="${s.slot === 'PM' ? 'on-pm' : ''}" data-slot-btn="${esc(t.id)}" data-stage="${s.stage}" data-slot="PM">PM</button>
+                        </div>
+                      </td>
+                    `).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function render() {
+        renderStats();
+        renderUnitFilterOptions();
+        renderTopicList();
+
+        document.querySelectorAll('#viewTabs .tab').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-view') === state.view);
+        });
+
+        const area = document.getElementById('outputArea');
+        if (!area) return;
+
+        if (state.view === 'ampm_table') renderAmPmTables(area);
+        else if (state.view === 'matrix') renderMatrix(area);
+        else renderAgenda(area);
+      }
+
+      function exportCsv() {
+        const rows = [['Date', 'Slot', 'Unit', 'Track', 'Topic', 'Stage', 'Minutes', 'Status']];
+        getFilteredSessions()
+          .sort((a, b) => a.date.localeCompare(b.date) || (a.slot === b.slot ? 0 : a.slot === 'AM' ? -1 : 1))
+          .forEach((s) => {
+            rows.push([s.date, s.slot, s.unit, s.track, s.topicName, s.label, s.mins, s.done ? 'Done' : 'Pending']);
+          });
+
+        const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `1357-schedule-${todayIso()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        notify('Exported CSV');
+      }
+
+      // Wire events
+      document.getElementById('dateInput').value = todayIso();
+
+      document.getElementById('addForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const unit = document.getElementById('unitInput').value;
+        const name = document.getElementById('topicInput').value;
+        const track = document.getElementById('trackSelect').value;
+        const mins = document.getElementById('minsInput').value;
+        const startDate = document.getElementById('dateInput').value || todayIso();
+        const slotMode = document.getElementById('slotModeSelect').value;
+        if (!name.trim()) return;
+        addTopic(unit, name, track, startDate, slotMode, mins);
+        document.getElementById('topicInput').value = '';
+        document.getElementById('topicInput').focus();
+      });
+
+      document.getElementById('loadSampleBtn').addEventListener('click', loadSample);
+      document.getElementById('exportBtn').addEventListener('click', exportCsv);
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        state.topics = [];
+        save();
+        render();
+        notify('Cleared all topics');
+      });
+
+      document.getElementById('viewTabs').addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-view]');
+        if (!tab) return;
+        state.view = tab.getAttribute('data-view');
+        save();
+        render();
+      });
+
+      document.getElementById('filterUnit').addEventListener('change', (e) => {
+        state.unitFilter = e.target.value;
+        render();
+      });
+
+      document.getElementById('filterSlot').addEventListener('change', (e) => {
+        state.slotFilter = e.target.value;
+        render();
+      });
+
+      document.getElementById('filterDone').addEventListener('change', (e) => {
+        state.doneFilter = e.target.value;
+        render();
+      });
+
+      document.addEventListener('click', (e) => {
+        const slotBtn = e.target.closest('[data-slot-btn]');
+        if (slotBtn) {
+          flipSlot(slotBtn.getAttribute('data-slot-btn'), Number(slotBtn.getAttribute('data-stage')), slotBtn.getAttribute('data-slot'));
+          return;
+        }
+        const delBtn = e.target.closest('[data-del]');
+        if (delBtn) {
+          removeTopic(delBtn.getAttribute('data-del'));
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const chk = e.target.closest('[data-chk]');
+        if (chk) {
+          toggleDone(chk.getAttribute('data-chk'), Number(chk.getAttribute('data-stage')));
+        }
+      });
+
+      load();
+      render();
+    })();
+  </script>
+</body>
+</html>
