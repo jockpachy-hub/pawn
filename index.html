@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Ultimate Weekly Weapon — Full Schedule</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            surface: '#0f172a',
+            card: '#1e293b',
+            accent: '#f97316',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    button, [role="tab"], [role="checkbox"] {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgba(249, 115, 22, 0.25);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-orange-500/30 selection:text-orange-200">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Progress saved</span>
+  </div>
+
+  <!-- Top Hero / Header -->
+  <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/20 shrink-0">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
+            The Ultimate Weekly Weapon
+          </h1>
+          <p class="text-xs text-slate-400">Field Schedule • Warm-Ups • Mobility (5×/wk) • Tendon Strength (2–3×/wk)</p>
+        </div>
+      </div>
+
+      <!-- Week Selector & Reset -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex bg-slate-800/90 p-1 rounded-xl border border-slate-700/70" role="tablist" aria-label="Select training week">
+          <button onclick="switchWeek(1)" id="week-btn-1" class="week-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">W1</button>
+          <button onclick="switchWeek(2)" id="week-btn-2" class="week-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">W2</button>
+          <button onclick="switchWeek(3)" id="week-btn-3" class="week-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">W3</button>
+          <button onclick="switchWeek(4)" id="week-btn-4" class="week-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">W4</button>
+        </div>
+        <button onclick="resetCurrentWeek()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Reset Week
+        </button>
+        <button onclick="openNotionModal()" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition-colors flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export to Notion
+        </button>
+      </div>
+    </div>
+
+    <!-- Weekly Progress Bar -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
+      <div class="flex items-center justify-between text-xs mb-1.5">
+        <span class="text-slate-400 font-medium">Week <span id="active-week-label">1</span> Completion</span>
+        <span id="progress-text" class="font-bold text-emerald-400">0 / 0 tasks (0%)</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Export to Notion Modal -->
+  <div id="notion-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Export Week <span id="notion-week-label">1</span> to Notion</h3>
+          <p class="text-xs text-slate-400">Paste directly into a Notion page, or download as a Markdown (.md) file.</p>
+        </div>
+        <button onclick="closeNotionModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 flex-1 overflow-y-auto">
+        <textarea id="notion-markdown-output" readonly class="w-full h-72 sm:h-80 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/50 flex flex-wrap items-center justify-end gap-2">
+        <button onclick="downloadNotionMarkdown()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
+          Download .md
+        </button>
+        <button onclick="copyNotionMarkdown()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5">
+          Copy for Notion
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
+
+    <!-- Weekly Schedule Grid -->
+    <section class="space-y-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Master Weekly Schedule</h2>
+        <p class="text-sm text-slate-400">Tick off each session as you complete it. Progress saves automatically per week.</p>
+      </div>
+      <div id="days-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- Warm-Ups, Flexibility & Mobility, and Tendon Strength -->
+    <section id="protocols-section" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Warm-Ups, Mobility &amp; Tendon Strength</h2>
+          <p class="text-sm text-slate-400">Self-guided routines with interactive timers, round counters, and checkboxes.</p>
+        </div>
+        <!-- Compact Hold/Rest Timer -->
+        <div class="flex flex-wrap items-center gap-2 bg-slate-900 border border-slate-800 rounded-2xl px-3.5 py-2 shadow-lg">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Timer</span>
+          <span id="timer-display" class="font-mono text-base font-extrabold text-orange-400 w-14 text-center">00:45</span>
+          <button onclick="setTimerPreset(30)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition">30s</button>
+          <button onclick="setTimerPreset(45)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition">45s</button>
+          <button onclick="setTimerPreset(60)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition">60s</button>
+          <button onclick="toggleTimer()" id="timer-toggle-btn" class="px-3 py-1 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-bold transition">Start</button>
+          <button onclick="resetTimer()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">Reset</button>
+        </div>
+      </div>
+
+      <!-- Protocol Category Filter Pills -->
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button onclick="filterProtocols('all')" id="proto-tab-all" class="proto-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-slate-950 whitespace-nowrap transition">All (4)</button>
+        <button onclick="filterProtocols('upper-warmup')" id="proto-tab-upper-warmup" class="proto-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap transition">Upper Body Warm-Up</button>
+        <button onclick="filterProtocols('lower-warmup')" id="proto-tab-lower-warmup" class="proto-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap transition">Lower Body Warm-Up</button>
+        <button onclick="filterProtocols('mobility')" id="proto-tab-mobility" class="proto-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap transition">Flexibility &amp; Mobility</button>
+        <button onclick="filterProtocols('tendon')" id="proto-tab-tendon" class="proto-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap transition">Tendon Strength</button>
+      </div>
+
+      <div id="protocols-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- Field Reference Tables -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+      <!-- Session 1 Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-white">Mon — 2 km Pace Targets</h3>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/25">2 × 5 × 2m:1m</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-slate-400 border-b border-slate-800">
+                <th class="py-2 pr-3 font-semibold">2 km Time</th>
+                <th class="py-2 pr-3 font-semibold">Pace (min/km)</th>
+                <th class="py-2 font-semibold">Target / 2-min Rep</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 text-slate-200">
+              <tr><td class="py-2 pr-3 font-semibold">6:00</td><td class="py-2 pr-3">3:00</td><td class="py-2 text-emerald-400 font-bold">667 m</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold">6:30</td><td class="py-2 pr-3">3:15</td><td class="py-2 text-emerald-400 font-bold">615 m</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold">7:00</td><td class="py-2 pr-3">3:30</td><td class="py-2 text-emerald-400 font-bold">571 m</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold">7:30</td><td class="py-2 pr-3">3:45</td><td class="py-2 text-emerald-400 font-bold">533 m</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold">8:00</td><td class="py-2 pr-3">4:00</td><td class="py-2 text-emerald-400 font-bold">500 m</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Session 2 Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-white">Thu — 120% MAS Shuttle Cones</h3>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/25">3 × 8 × 15s:15s</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-slate-400 border-b border-slate-800">
+                <th class="py-2 pr-3 font-semibold">Bronco Time</th>
+                <th class="py-2 font-semibold">Out &amp; Back Cone Distance</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 text-slate-200">
+              <tr><td class="py-2 pr-3 font-semibold">4:00</td><td class="py-2 text-blue-400 font-bold">42 m</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold">4:10</td><td class="py-2 text-blue-400 font-bold">40.5 m</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold">4:20</td><td class="py-2 text-blue-400 font-bold">39 m</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold">4:30</td><td class="py-2 text-blue-400 font-bold">37.5 m</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold">4:40</td><td class="py-2 text-blue-400 font-bold">36 m</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold">4:50</td><td class="py-2 text-blue-400 font-bold">35 m</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold">5:00</td><td class="py-2 text-blue-400 font-bold">33.5 m</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Execution & Fatigue Guardrails -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+      <h3 class="text-base font-extrabold text-white mb-3">Key Execution &amp; Fatigue Guardrails</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300">
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+          <strong class="text-orange-400">1. No Extra Running:</strong> GWG Session 1 + Session 2 + Sunday’s low-impact 4×4 already max out your VO₂ max, acceleration, and agility stimulus.
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+          <strong class="text-orange-400">2. Double-Day Order:</strong> On Monday, lift first (or separate by 6–8 hours) before Field Session 1.
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+          <strong class="text-orange-400">3. Rowing Form Cue:</strong> Drive Legs → Hinge → Arms, shoulders down/relaxed, pull to lower ribs—never shrug.
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+          <strong class="text-orange-400">4. Auto-Regulate:</strong> If Monday flys feel sluggish or Tuesday Hack Squats/Nordics dip, drop Sunday’s 4×4 to a 30-min Zone 2 bike flush.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    The Ultimate Weekly Weapon • Full Training Schedule Dashboard
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'ultimate_weekly_combined_v1';
+    let activeWeek = 1;
+    let activeProtocolFilter = 'all';
+    let timerSeconds = 45;
+    let timerRunning = false;
+    let timerInterval = null;
+    let activeProtocolTimerId = null;
+    let toastTimer = null;
+
+    const DAYS_DATA = [
+      {
+        day: 'Monday',
+        tag: 'Max Velocity',
+        tagColor: 'orange',
+        focus: 'Field Session 1 + Mobility',
+        tasks: [
+          { id: 'mon-2', title: 'GWG Field Session 1', detail: '3 × (20 m build / 40 m fly / 20 m wind down) at 90%+ (80–90% in W1).' },
+          { id: 'mon-3', title: 'Passive Long Intervals', detail: '2 sets × 5 reps of 2 min on : 1 min off at 2 km pace. Record metres.' },
+          { id: 'mon-4', title: 'Evening Mobility (Day 1/5)', detail: '2 sets × 30–60 s post-session or evening.' }
+        ]
+      },
+      {
+        day: 'Tuesday',
+        tag: 'Recovery',
+        tagColor: 'emerald',
+        focus: 'Post-Lift Mobility + Optional Tendon Primer',
+        tasks: [
+          { id: 'tue-1', title: 'Tendon Primer (Optional — Day 3/3)', detail: '2 sets Split Squat Hold or SL Heel-Raise iso pre-lift if legs feel fresh.' },
+          { id: 'tue-2', title: 'Evening Mobility (Day 2/5)', detail: '2 sets × 30–60 s to decompress hips & spine.' }
+        ]
+      },
+      {
+        day: 'Wednesday',
+        tag: 'Flush',
+        tagColor: 'blue',
+        focus: 'Lower-Body Buffer',
+        tasks: [
+          { id: 'wed-2', title: 'Optional Zone 2 Flush', detail: 'Light 20 min Zone 2 bike flush only (no running).' }
+        ]
+      },
+      {
+        day: 'Thursday',
+        tag: 'Speed & COD',
+        tagColor: 'orange',
+        focus: 'Field Session 2 + Tendon + Mobility',
+        tasks: [
+          { id: 'thu-1', title: 'Tendon Strength (Day 1/2–3)', detail: '2–3 sets Split Squat / Wall Sit + SL Heel-Raise iso (pre-field or earlier).' },
+          { id: 'thu-2', title: 'GWG Field Session 2', detail: '3 × 30 m accel, Box Drill (4 reps), 5-10-5 (4 reps).' },
+          { id: 'thu-3', title: 'Passive Short Intervals', detail: '3 sets × 8 reps of 15 s on : 15 s off (3 min between sets).' },
+          { id: 'thu-4', title: 'Evening Mobility (Day 3/5)', detail: '2 sets × 30–60 s for groin, hips & ankles.' }
+        ]
+      },
+      {
+        day: 'Saturday',
+        tag: 'Recovery',
+        tagColor: 'emerald',
+        focus: 'Post-Lift Mobility',
+        tasks: [
+          { id: 'sat-2', title: 'Evening Mobility (Day 4/5)', detail: '2 sets × 30–60 s for hips & quads.' }
+        ]
+      },
+      {
+        day: 'Sunday',
+        tag: 'Tendon & VO₂',
+        tagColor: 'emerald',
+        focus: 'Tendon Armor + Norwegian 4×4',
+        tasks: [
+          { id: 'sun-1', title: 'Tendon Armor & Mobility (Day 5/5)', detail: 'Split Squat/Wall Sit iso, SL Heel-Raise iso, Copenhagen, Hollow Body, 90/90.' },
+          { id: 'sun-2', title: 'Norwegian 4×4 (Rower / Bike)', detail: '4 min @ 85–95% Max HR : 3 min easy. 3 rounds W1–2 → 4 rounds W3+.' }
+        ]
+      }
+    ];
+
+    const PROTOCOL_DATA = [
+      {
+        id: 'upper-warmup',
+        title: 'Upper Body Warm-Up',
+        duration: '8–10 min',
+        badge: { text: 'Dynamic • Pre-Push / Pull / Arms', color: 'blue' },
+        cue: '100% dynamic movement + anti-shear spine prep—keep ribs stacked over pelvis and shoulders packed down with no shrugging.',
+        steps: [
+          { id: 'uw-1', title: 'Spine Prep: Cat-Cow Flow (2 × 8 slow breaths)', detail: 'Segmental flexion and extension; stop short of pinching in the lumbar spine.' },
+          { id: 'uw-2', title: 'Spine Prep: McGill Curl-Up (2 × 5 reps, 6–8 s hold)', detail: 'One knee bent, one straight; brace abs and lift only head/shoulders—no neck yank.' },
+          { id: 'uw-3', title: 'Band Pull-Aparts & Scapular Retractions (2 × 15)', detail: 'Pause 1 s squeezing shoulder blades together; avoid flaring ribs.' },
+          { id: 'uw-4', title: 'Thoracic Open-Books (2 × 6–8/side)', detail: 'Exhale into rotation to unlock upper-back extension for pressing and rowing.' },
+          { id: 'uw-5', title: 'Wall Slides / Scap Push-Ups (2 × 10)', detail: 'Slow tempo to prime rotator cuff, lower traps, and serratus before loading.' },
+          { id: 'uw-6', title: 'Ramp-Up Sets (2–3 light sets)', detail: 'Build to working weight at 40% → 60% → 75% with crisp bar speed.' }
+        ]
+      },
+      {
+        id: 'lower-warmup',
+        title: 'Lower Body Warm-Up',
+        duration: '10–12 min',
+        badge: { text: 'Dynamic • Pre-Legs / Field', color: 'orange' },
+        cue: 'Spine armor + dynamic tissue glide → joint angles → elastic bounce before heavy loads or sprints.',
+        steps: [
+          { id: 'lw-1', title: 'Spine Armor: Side Plank / Short-Lever Bridge (2 × 20–30 s/side)', detail: 'Trains lateral spine stiffness to resist rotation during COD and single-leg work.' },
+          { id: 'lw-2', title: 'Spine Armor: Bird-Dog with Pause (2 × 6/side)', detail: 'Reach heel and opposite hand without arching the lower back or tilting hips.' },
+          { id: 'lw-3', title: 'Light Flush & Leg Swings (10/way each leg)', detail: 'Front-to-back and side-to-side swings with tall posture and relaxed hips.' },
+          { id: 'lw-4', title: 'World’s Greatest Stretch / Inchworm (2 × 5/side)', detail: 'Open hip flexors, groin, and thoracic spine in one flow.' },
+          { id: 'lw-5', title: 'Glute Bridge / Monster Walk (2 × 12)', detail: 'Drive through mid-foot to activate glutes and lateral hip stabilizers.' },
+          { id: 'lw-6', title: 'Calf Pumps & Pogo Hops (2 × 15–20 contacts)', detail: 'Stiff ankles, quick ground contacts, zero knee collapse—primes Achilles & quads.' },
+          { id: 'lw-7', title: '2–3 Ramp-Up Sets on First Lift', detail: 'Gradually build to working load so joints and CNS are synced.' }
+        ]
+      },
+      {
+        id: 'mobility',
+        title: 'Flexibility & Mobility Session',
+        duration: '12–15 min',
+        when: '5× / week • 2 sets × 30–60 s (post-session or evening)',
+        badge: { text: '5× / wk • 2×30s+', color: 'emerald' },
+        cue: 'Aim for 5×/week at 2 sets × 30–60 s per move—slow nasal breathing, steady tension, no bouncing.',
+        steps: [
+          { id: 'mob-1', title: '90/90 Hip Switches (2 × 6/side or 30–45 s)', detail: 'Best single hip-rotation drill; stay tall and rotate from the socket.' },
+          { id: 'mob-2', title: 'Adductor Rock-Backs / Pancake Pulse (2 × 30–45 s)', detail: 'Unlocks groin and inner hamstrings for cutting and 5-10-5 turns.' },
+          { id: 'mob-3', title: 'Low Lunge / Couch Stretch (2 × 30–60 s/side)', detail: 'Hits hip flexors and quads without wasting time on redundant lunges.' },
+          { id: 'mob-4', title: 'Knee-to-Wall Ankle Dorsiflexion (2 × 30–45 s/side)', detail: 'Essential for sprint angles, squat depth, and Achilles slack.' },
+          { id: 'mob-5', title: 'Pigeon Pose (2 × 30–60 s/side)', detail: 'Deep glute/piriformis release after field sessions and heavy legs.' },
+          { id: 'mob-6', title: 'Thoracic Open-Books or Cactus Reset (2 × 30–45 s/side)', detail: 'Restores T-spine extension and opens the chest before pressing or rowing. Optional swap: Corner Chest Opener.' },
+          { id: 'mob-7', title: 'Deep Squat Hold (2 × 30–60 s)', detail: 'Sit between heels with chest tall (use a post/counter for balance); swap Thunderbolt (Vajrasana) here only if you want an extra quad/shin stretch.' },
+          { id: 'mob-8', title: 'Child’s Pose (2 × 30 s)', detail: 'Decompresses the lower back and relaxes lats and shoulders to finish.' },
+          { id: 'mob-9', title: 'Kneeling Toe Extensions (2 × 30–45 s)', detail: 'Sit back gently on tucked toes to stretch big-toe extension and plantar fascia for sprint push-off and lunges.' }
+        ]
+      },
+      {
+        id: 'tendon',
+        title: 'Tendon Strength & Armor',
+        duration: '12–15 min',
+        when: '2–3× / week (Thu + Sun, optional Tue primer)',
+        badge: { text: '2–3× / wk • Iso Armor', color: 'orange' },
+        cue: 'Hold steady high tension at 7/10 effort—smooth breathing, zero sharp joint pain.',
+        steps: [
+          { id: 'ten-1', title: 'Split Squat Hold — Elevated Heels (3–4 × 30–45 s/side)', detail: 'Front heel elevated on a small plate or wedge; knee slightly forward, torso tall to load the patellar tendon and quad.' },
+          { id: 'ten-2', title: 'Wall Sit / Spanish Squat Iso (3–4 × 30–45 s)', detail: 'Shins vertical, knees aligned over toes; heavy patellar tendon analgesic & strength builder.' },
+          { id: 'ten-3', title: 'Single-Leg Heel-Raise Iso (3 × 30–40 s/side)', detail: 'Mid-range hold for Achilles and soleus stiffness ahead of sprinting and cutting.' },
+          { id: 'ten-4', title: 'Copenhagen Plank (3 × 20–30 s/side)', detail: 'Groin/adductor armor for Thursday 5-10-5 and shuttle turns. Shorten lever (knee on bench) if needed.' },
+          { id: 'ten-5', title: 'Hollow Body Hold (3 × 30–40 s)', detail: 'Press lower back gently into the floor to build trunk stiffness for sprinting and lifting.' }
+        ]
+      }
+    ];
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state', e);
+      }
+    }
+
+    function badgeClasses(color) {
+      if (color === 'orange') return 'bg-orange-500/15 text-orange-400 border-orange-500/25';
+      if (color === 'blue') return 'bg-blue-500/15 text-blue-400 border-blue-500/25';
+      return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25';
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timer-display');
+      if (el) el.textContent = formatTime(timerSeconds);
+      if (activeProtocolTimerId) {
+        const labelEl = document.querySelector(`[data-proto-timer-label="${activeProtocolTimerId}"]`);
+        if (labelEl) {
+          labelEl.textContent = timerRunning
+            ? `Running ${formatTime(timerSeconds)}`
+            : `Start ${getProtocolDefaultHold(activeProtocolTimerId)}s`;
+        }
+      }
+    }
+
+    function setTimerPreset(sec) {
+      pauseTimer();
+      timerSeconds = sec;
+      updateTimerDisplay();
+      showToast(`Timer set to ${sec}s`);
+    }
+
+    function pauseTimer() {
+      timerRunning = false;
+      const prevId = activeProtocolTimerId;
+      activeProtocolTimerId = null;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      const btn = document.getElementById('timer-toggle-btn');
+      if (btn) btn.textContent = 'Start';
+      if (prevId) {
+        const labelEl = document.querySelector(`[data-proto-timer-label="${prevId}"]`);
+        if (labelEl) labelEl.textContent = `Start ${getProtocolDefaultHold(prevId)}s`;
+      }
+      updateTimerDisplay();
+    }
+
+    function toggleTimer(protocolId = null, presetSeconds = null) {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (presetSeconds) {
+        if (timerRunning && activeProtocolTimerId === protocolId) {
+          pauseTimer();
+          return;
+        }
+        clearInterval(timerInterval);
+        timerSeconds = presetSeconds;
+        activeProtocolTimerId = protocolId;
+        timerRunning = true;
+        if (btn) btn.textContent = 'Pause';
+        renderProtocols();
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+          timerSeconds -= 1;
+          updateTimerDisplay();
+          if (timerSeconds <= 0) {
+            pauseTimer();
+            renderProtocols();
+            showToast('Set timer complete!');
+          }
+        }, 1000);
+        return;
+      }
+
+      if (timerRunning) {
+        pauseTimer();
+        return;
+      }
+      if (timerSeconds <= 0) timerSeconds = 45;
+      timerRunning = true;
+      if (btn) btn.textContent = 'Pause';
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timerSeconds -= 1;
+        updateTimerDisplay();
+        if (timerSeconds <= 0) {
+          pauseTimer();
+          showToast('Timer complete!');
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = 45;
+      renderProtocols();
+      updateTimerDisplay();
+    }
+
+    function getProtocolTargetSets(protoId) {
+      if (protoId === 'tendon') return 4;
+      if (protoId === 'mobility') return 2;
+      return 3;
+    }
+
+    function getProtocolDefaultHold(protoId) {
+      if (protoId === 'tendon') return 40;
+      if (protoId === 'mobility') return 45;
+      return 30;
+    }
+
+    function stepProtocolSets(protoId, delta) {
+      const state = loadState();
+      const key = `w${activeWeek}`;
+      if (!state[key]) state[key] = { checks: {}, sets: {} };
+      if (!state[key].sets) state[key].sets = {};
+      const maxSets = getProtocolTargetSets(protoId);
+      const current = state[key].sets[protoId] || 0;
+      const next = Math.max(0, Math.min(maxSets, current + delta));
+      state[key].sets[protoId] = next;
+      saveState(state);
+      renderProtocols();
+      showToast(`${next}/${maxSets} rounds completed`);
+    }
+
+    function clearProtocolCard(protoId) {
+      const proto = PROTOCOL_DATA.find(p => p.id === protoId);
+      if (!proto) return;
+      const state = loadState();
+      const key = `w${activeWeek}`;
+      if (!state[key]) state[key] = { checks: {}, sets: {} };
+      if (!state[key].checks) state[key].checks = {};
+      if (!state[key].sets) state[key].sets = {};
+      proto.steps.forEach(s => { state[key].checks[s.id] = false; });
+      state[key].sets[protoId] = 0;
+      saveState(state);
+      renderProtocols();
+      updateProgress();
+      showToast(`Cleared ${proto.title}`);
+    }
+
+    function filterProtocols(category) {
+      activeProtocolFilter = category;
+      document.querySelectorAll('.proto-tab').forEach(tab => {
+        const isActive = tab.id === `proto-tab-${category}`;
+        tab.className = isActive
+          ? 'proto-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-orange-500 text-slate-950 whitespace-nowrap transition'
+          : 'proto-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white whitespace-nowrap transition';
+      });
+      renderProtocols();
+    }
+
+    function toggleTask(taskId) {
+      const state = loadState();
+      const key = `w${activeWeek}`;
+      if (!state[key]) state[key] = { checks: {}, sets: {} };
+      if (!state[key].checks) state[key].checks = {};
+      const next = !state[key].checks[taskId];
+      state[key].checks[taskId] = next;
+      saveState(state);
+      renderDays();
+      renderProtocols();
+      updateProgress();
+      showToast(next ? 'Ticked off!' : 'Unchecked');
+    }
+
+    function updateProgress() {
+      const dayIds = DAYS_DATA.flatMap(d => d.tasks.map(t => t.id));
+      const protoIds = PROTOCOL_DATA.flatMap(p => p.steps.map(s => s.id));
+      const validIds = new Set([...dayIds, ...protoIds]);
+      const total = validIds.size;
+
+      const state = loadState();
+      const checks = (state[`w${activeWeek}`] && state[`w${activeWeek}`].checks) || {};
+      const done = Object.entries(checks).filter(([id, val]) => validIds.has(id) && Boolean(val)).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `${done} / ${total} tasks (${pct}%)`;
+    }
+
+    function renderDays() {
+      const grid = document.getElementById('days-grid');
+      if (!grid) return;
+      const state = loadState();
+      const checks = (state[`w${activeWeek}`] && state[`w${activeWeek}`].checks) || {};
+
+      grid.innerHTML = DAYS_DATA.map(day => {
+        const doneCount = day.tasks.filter(t => checks[t.id]).length;
+        const tasksHTML = day.tasks.map(t => {
+          const isChecked = Boolean(checks[t.id]);
+          return `
+            <button type="button" role="checkbox" aria-checked="${isChecked}" onclick="toggleTask('${t.id}')" class="w-full text-left flex items-start gap-3 p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/70 border border-slate-800/80 transition-all">
+              <div class="mt-0.5 w-5 h-5 rounded-md border-2 ${isChecked ? 'bg-emerald-500 border-emerald-500' : 'border-slate-500'} flex items-center justify-center shrink-0 transition-all">
+                <svg class="w-3.5 h-3.5 text-slate-950 ${isChecked ? 'opacity-100 scale-100' : 'opacity-0 scale-50'} transition-all" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <div class="${isChecked ? 'line-through opacity-55' : ''}">
+                <div class="text-sm font-semibold text-slate-100 leading-snug">${t.title}</div>
+                <div class="text-xs text-slate-400 mt-0.5 leading-relaxed">${t.detail}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="text-lg font-extrabold text-white">${day.day}</h3>
+                  <p class="text-xs text-slate-400">${day.focus} • ${doneCount}/${day.tasks.length}</p>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeClasses(day.tagColor)}">${day.tag}</span>
+              </div>
+              <div class="space-y-2.5">${tasksHTML}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderProtocols() {
+      const grid = document.getElementById('protocols-grid');
+      if (!grid) return;
+      const state = loadState();
+      const weekData = state[`w${activeWeek}`] || {};
+      const weekChecks = weekData.checks || {};
+      const weekSets = weekData.sets || {};
+
+      const list = activeProtocolFilter === 'all'
+        ? PROTOCOL_DATA
+        : PROTOCOL_DATA.filter(p => p.id === activeProtocolFilter);
+
+      grid.innerHTML = list.map(proto => {
+        const doneSteps = proto.steps.filter(s => weekChecks[s.id]).length;
+        const maxSets = getProtocolTargetSets(proto.id);
+        const curSets = weekSets[proto.id] || 0;
+        const holdSec = getProtocolDefaultHold(proto.id);
+        const isTimerActive = timerRunning && activeProtocolTimerId === proto.id;
+
+        const stepsHTML = proto.steps.map(step => {
+          const isChecked = Boolean(weekChecks[step.id]);
+          return `
+            <div class="relative">
+              <button type="button" role="checkbox" aria-checked="${isChecked}" onclick="toggleTask('${step.id}')" class="w-full text-left flex items-start gap-3 p-3.5 rounded-xl bg-slate-950/60 hover:bg-slate-800/70 active:bg-slate-800 border border-slate-800/80 cursor-pointer transition-all select-none">
+                <div class="mt-0.5 w-6 h-6 rounded-md border-2 ${isChecked ? 'bg-emerald-500 border-emerald-500' : 'border-slate-500'} flex items-center justify-center shrink-0 transition-all">
+                  <svg class="w-4 h-4 text-slate-950 ${isChecked ? 'opacity-100 scale-100' : 'opacity-0 scale-50'} transition-all" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div class="transition-opacity ${isChecked ? 'line-through opacity-55' : ''}">
+                  <div class="text-sm font-semibold text-slate-100 leading-snug">${step.title}</div>
+                  <div class="text-xs text-slate-400 mt-0.5 leading-relaxed">${step.detail}</div>
+                </div>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <div>
+                  <h3 class="text-lg font-extrabold text-white">${proto.title}</h3>
+                  <p class="text-xs font-medium text-slate-400">Est. ${proto.duration} • ${doneSteps}/${proto.steps.length} ticked</p>
+                  ${proto.when ? `<p class="text-[11px] font-semibold text-emerald-400 mt-1">When: ${proto.when}</p>` : ''}
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeClasses(proto.badge.color)}">${proto.badge.text}</span>
+              </div>
+
+              <!-- Interactive Round Counter & Timer Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Rounds</span>
+                  <button onclick="stepProtocolSets('${proto.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">-</button>
+                  <span class="text-xs font-extrabold text-emerald-400 px-1.5">${curSets} / ${maxSets}</span>
+                  <button onclick="stepProtocolSets('${proto.id}', 1)" class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-bold text-sm transition">+</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="toggleTimer('${proto.id}', ${holdSec})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isTimerActive ? 'bg-amber-400 text-slate-950' : 'bg-orange-500 hover:bg-orange-400 text-slate-950'}">
+                    <span data-proto-timer-label="${proto.id}">${isTimerActive ? `Running ${formatTime(timerSeconds)}` : `Start ${holdSec}s`}</span>
+                  </button>
+                  <button onclick="clearProtocolCard('${proto.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 transition">Clear</button>
+                </div>
+              </div>
+
+              <p class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 my-3 leading-relaxed">
+                <strong class="text-orange-400">Cue:</strong> ${proto.cue}
+              </p>
+              <div class="space-y-2.5">${stepsHTML}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function switchWeek(weekNum) {
+      activeWeek = weekNum;
+      document.getElementById('active-week-label').textContent = weekNum;
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`week-btn-${i}`);
+        btn.className = i === weekNum
+          ? 'week-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-slate-950 shadow transition-all'
+          : 'week-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all';
+      }
+      renderDays();
+      renderProtocols();
+      updateProgress();
+    }
+
+    function resetCurrentWeek() {
+      const state = loadState();
+      state[`w${activeWeek}`] = { checks: {}, sets: {} };
+      saveState(state);
+      renderDays();
+      renderProtocols();
+      updateProgress();
+      showToast(`Week ${activeWeek} reset`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function generateNotionMarkdown() {
+      const state = loadState();
+      const weekData = state[`w${activeWeek}`] || {};
+      const checks = weekData.checks || {};
+      const sets = weekData.sets || {};
+
+      let md = `# The Ultimate Weekly Weapon — Week ${activeWeek}\n\n`;
+      md += `> Field Schedule • Warm-Ups • Flexibility & Mobility (5×/wk) • Tendon Strength (2–3×/wk)\n\n`;
+
+      md += `## Master Weekly Schedule\n\n`;
+      DAYS_DATA.forEach(day => {
+        md += `### ${day.day} — ${day.tag} (${day.focus})\n`;
+        day.tasks.forEach(t => {
+          const mark = checks[t.id] ? 'x' : ' ';
+          md += `- [${mark}] **${t.title}** — ${t.detail}\n`;
+        });
+        md += `\n`;
+      });
+
+      md += `## Warm-Ups, Mobility & Tendon Strength\n\n`;
+      PROTOCOL_DATA.forEach(proto => {
+        const maxSets = getProtocolTargetSets(proto.id);
+        const curSets = sets[proto.id] || 0;
+        md += `### ${proto.title} (${proto.duration} • Rounds: ${curSets}/${maxSets})\n`;
+        if (proto.when) md += `*When:* ${proto.when}\n`;
+        md += `*Cue:* ${proto.cue}\n\n`;
+        proto.steps.forEach(step => {
+          const mark = checks[step.id] ? 'x' : ' ';
+          md += `- [${mark}] **${step.title}** — ${step.detail}\n`;
+        });
+        md += `\n`;
+      });
+
+      md += `## Field Reference Tables\n\n`;
+      md += `### Mon — 2 km Pace Targets (2 × 5 × 2m:1m)\n`;
+      md += `| 2 km Time | Pace (min/km) | Target / 2-min Rep |\n| :--- | :--- | :--- |\n`;
+      md += `| 6:00 | 3:00 | 667 m |\n| 6:30 | 3:15 | 615 m |\n| 7:00 | 3:30 | 571 m |\n| 7:30 | 3:45 | 533 m |\n| 8:00 | 4:00 | 500 m |\n\n`;
+
+      md += `### Thu — 120% MAS Shuttle Cones (3 × 8 × 15s:15s)\n`;
+      md += `| Bronco Time | Out & Back Cone Distance |\n| :--- | :--- |\n`;
+      md += `| 4:00 | 42 m |\n| 4:10 | 40.5 m |\n| 4:20 | 39 m |\n| 4:30 | 37.5 m |\n| 4:40 | 36 m |\n| 4:50 | 35 m |\n| 5:00 | 33.5 m |\n\n`;
+
+      md += `## Key Execution & Fatigue Guardrails\n`;
+      md += `1. **No Extra Running:** GWG Session 1 + Session 2 + Sunday’s low-impact 4×4 already max out your VO₂ max, acceleration, and agility stimulus.\n`;
+      md += `2. **Double-Day Order:** On Monday, lift first (or separate by 6–8 hours) before Field Session 1.\n`;
+      md += `3. **Rowing Form Cue:** Drive Legs → Hinge → Arms, shoulders down/relaxed, pull to lower ribs—never shrug.\n`;
+      md += `4. **Auto-Regulate:** If Monday flys feel sluggish or Tuesday Hack Squats/Nordics dip, drop Sunday’s 4×4 to a 30-min Zone 2 bike flush.\n`;
+
+      return md;
+    }
+
+    function openNotionModal() {
+      document.getElementById('notion-week-label').textContent = activeWeek;
+      document.getElementById('notion-markdown-output').value = generateNotionMarkdown();
+      const modal = document.getElementById('notion-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNotionModal() {
+      const modal = document.getElementById('notion-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyNotionMarkdown() {
+      const textarea = document.getElementById('notion-markdown-output');
+      textarea.select();
+      textarea.setSelectionRange(0, 999999);
+      try {
+        document.execCommand('copy');
+        showToast('Copied! Paste into any Notion page');
+      } catch (e) {
+        showToast('Select text and press Ctrl/Cmd+C');
+      }
+    }
+
+    function downloadNotionMarkdown() {
+      const content = generateNotionMarkdown();
+      const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ultimate-weekly-weapon-week-${activeWeek}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded Week ${activeWeek} .md file`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTimerDisplay();
+      switchWeek(1);
+    });
+  </script>
+</body>
+</html>
